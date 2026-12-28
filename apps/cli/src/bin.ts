@@ -33,6 +33,12 @@ export async function runCli(options: RunCliOptions = {}): Promise<void> {
       process.exitCode = invocation.exitCode
       return
     case 'profile': {
+      const { promptStartupApiKey } = await import('./api-key-prompt.ts')
+      const shouldContinue = await promptStartupApiKey(invocation.profile, invocation.args)
+      if (!shouldContinue) {
+        process.exitCode = 130
+        return
+      }
       const { runProfile } = await import('./profile-boot.ts')
       try {
         await runProfile({

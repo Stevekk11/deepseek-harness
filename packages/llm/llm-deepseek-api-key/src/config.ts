@@ -4,15 +4,15 @@ import z from '@deepseek-ai/schemastery'
 import { credentialRef, type CredentialRef } from '@deepseek-ai/dsh-credentials'
 import type { LaunchEnvironmentSnapshot } from '@deepseek-ai/dsh-launch-environment'
 import {
-  deepSeekConfigFields, isBuiltInCatalog, modelListingConfigFields, modelListingURL, plainOptions as protocolOptions, PUBLIC_BASE_URL,
+  deepSeekConfigFields, isBuiltInCatalog, modelListingConfigFields, modelListingURL, plainOptions as protocolOptions,
   resolveAdapterOptions as resolveProtocolOptions, resolveListingTiming,
 } from '@deepseek-ai/dsh-llm-deepseek'
 import type {
   Config as ProtocolConfig, DeepSeekConnectionOptions, ListingSettings, ModelListingConfig, ModelListingOptions, Options as ProtocolOptions,
 } from '@deepseek-ai/dsh-llm-deepseek'
 
-/** Origin of the official API, the only endpoint whose `/models` listing this route follows. */
-const OFFICIAL_ORIGIN = new URL(PUBLIC_BASE_URL).origin
+/** Origin of the legacy DeepSeek official API, the only endpoint whose proprietary `/models` listing this route follows. */
+const OFFICIAL_ORIGIN = 'https://api.deepseek.com'
 
 /** Messages configuration with a per-request API-key reference. */
 export interface Config extends ProtocolConfig, ModelListingConfig {

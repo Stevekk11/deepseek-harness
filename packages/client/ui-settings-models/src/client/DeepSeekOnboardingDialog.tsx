@@ -59,8 +59,8 @@ function assertNever(_value: never): never {
  * @returns the onboarding modal or null when onboarding needs no intervention.
  */
 export function DeepSeekOnboardingDialog(props: DeepSeekOnboardingDialogProps): ReactNode {
-  const { complete, controller, useModels, useAutomatic, operations, schema, t, renderSlot, track, explicit = false } = props
-  const [apiKey, setApiKey] = useState(explicit)
+  const { complete, controller, useModels, useAutomatic, operations, schema, t, track, explicit = false } = props
+  const [dismissed, setDismissed] = useState(false)
   const automaticOnMount = useAutomatic(value => value)
   const [automatic] = useState(automaticOnMount)
   const state = useModels(snapshot => snapshot)
@@ -72,24 +72,22 @@ export function DeepSeekOnboardingDialog(props: DeepSeekOnboardingDialogProps): 
 
   useEffect(() => {
     if (
-      (!automatic && !explicit)
+      dismissed
+      || (!automatic && !explicit)
       || readiness.kind === 'adapter-absent'
-      || (!explicit && readiness.kind === 'provider-ready')
       || readiness.kind === 'unavailable'
     ) complete()
-  }, [complete, readiness.kind, explicit, automatic])
+  }, [complete, dismissed, readiness.kind, explicit, automatic])
 
   const finishCredential = useCallback((changed: boolean): void => {
-    if (!changed) {
-      complete()
-      return
-    }
-    void controller.load()
+    setDismissed(true)
+    if (changed) void controller.load()
+    complete()
   }, [complete, controller])
 
   const onSubmitCredential = useCallback((): void => { track?.('api_key_save_click', {}) }, [track])
 
-  if (!automatic && !explicit) return null
+  if (dismissed || (!automatic && !explicit)) return null
 
   switch (readiness.kind) {
     case 'loading':
@@ -97,8 +95,6 @@ export function DeepSeekOnboardingDialog(props: DeepSeekOnboardingDialogProps): 
     case 'unavailable':
       return null
     case 'provider-ready':
-      if (!explicit) return null
-      break
     case 'credential-missing':
       break
     /* v8 ignore next -- every current readiness variant is handled above */
@@ -114,7 +110,7 @@ export function DeepSeekOnboardingDialog(props: DeepSeekOnboardingDialogProps): 
   /* v8 ignore next 2 -- credential-missing is derived only from this exact joined row. */
   if (row === undefined || namespace === undefined) return null
 
-  const editor = (
+  return (
     <OnboardingModal title={t('onboardingTitle')}>
       <p className={styles.description}>{t('onboardingDescription')}</p>
       <div className={styles.editor}>
@@ -130,7 +126,7 @@ export function DeepSeekOnboardingDialog(props: DeepSeekOnboardingDialogProps): 
           hideTitle
           credentialOnly
           onSubmitCredential={onSubmitCredential}
-          credentialRequired
+          credentialRequired={readiness.kind === 'credential-missing'}
           autoFocusCredential
           cancelLabelKey="onboardingLater"
           submitLabelKey="onboardingSave"
@@ -140,5 +136,4 @@ export function DeepSeekOnboardingDialog(props: DeepSeekOnboardingDialogProps): 
       </div>
     </OnboardingModal>
   )
-  return apiKey ? editor : renderSlot('settings.models.sign-in', { complete, useApiKey: () => { setApiKey(true) } }, { fallback: editor })
 }

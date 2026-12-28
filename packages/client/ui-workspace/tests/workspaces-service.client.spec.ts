@@ -210,6 +210,7 @@ class FakeWorkspaces implements IWorkspaces {
   }
 
   readonly archiveAllSessions = vi.fn<IWorkspaces['archiveAllSessions']>(async () => [])
+  readonly deleteSession = vi.fn<IWorkspaces['deleteSession']>(async sessionId => [sessionId])
   readonly environments: MutableSource<readonly EnvironmentView[]>
   readonly unavailableDirectories = new MutableSource<ReadonlySet<string>>(new Set())
 

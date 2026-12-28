@@ -12,6 +12,11 @@ export const zh = {
   'navigation.label': '导航',
   'panels.more': '更多',
   'version.copied': '版本号复制成功',
+  'credits.label': '余额',
+  'credits.tooltip': '余额：{balance}（待结算：{pending}）· 点击刷新',
+  'credits.unavailable': '无法读取余额 · 点击重试',
+  'credits.topUp': '充值额度',
+  'credits.refreshing': '正在刷新余额…',
 } satisfies Record<string, string>
 
 /** The sidebar namespace key union. */
@@ -29,6 +34,11 @@ export const en = {
   'navigation.label': 'Navigation',
   'panels.more': 'More',
   'version.copied': 'Version copied',
+  'credits.label': 'Credits',
+  'credits.tooltip': 'Balance: {balance} (pending: {pending}) · Click to refresh',
+  'credits.unavailable': 'Credits unavailable · Click to retry',
+  'credits.topUp': 'Top up credits',
+  'credits.refreshing': 'Refreshing credits…',
 } satisfies Record<SidebarKey, string>
 
 /** Japanese copy, checked against the English keys. */
@@ -43,6 +53,11 @@ export const ja = {
   'navigation.label': 'ナビゲーション',
   'panels.more': 'その他',
   'version.copied': 'バージョンをコピーしました',
+  'credits.label': '残高',
+  'credits.tooltip': '残高：{balance}（未確定：{pending}）· クリックして更新',
+  'credits.unavailable': '残高を取得できません · クリックして再試行',
+  'credits.topUp': 'クレジットをチャージ',
+  'credits.refreshing': '残高を更新中…',
 } satisfies Record<keyof typeof en, string>
 
 /** Spanish dictionary, checked against the English keys. */
@@ -57,6 +72,11 @@ export const es = {
   'navigation.label': 'Navegación',
   'panels.more': 'Más',
   'version.copied': 'Versión copiada',
+  'credits.label': 'Créditos',
+  'credits.tooltip': 'Saldo: {balance} (pendiente: {pending}) · Clic para actualizar',
+  'credits.unavailable': 'Créditos no disponibles · Clic para reintentar',
+  'credits.topUp': 'Recargar créditos',
+  'credits.refreshing': 'Actualizando créditos…',
 } satisfies Record<keyof typeof en, string>
 
 /** French dictionary, checked against the English keys. */
@@ -71,6 +91,11 @@ export const fr = {
   'navigation.label': 'Navigation',
   'panels.more': 'Plus',
   'version.copied': 'Version copiée',
+  'credits.label': 'Crédits',
+  'credits.tooltip': 'Solde : {balance} (en attente : {pending}) · Cliquer pour actualiser',
+  'credits.unavailable': 'Crédits indisponibles · Cliquer pour réessayer',
+  'credits.topUp': 'Recharger des crédits',
+  'credits.refreshing': 'Actualisation des crédits…',
 } satisfies Record<keyof typeof en, string>
 
 /** German dictionary, checked against the English keys. */
@@ -85,6 +110,11 @@ export const de = {
   'navigation.label': 'Navigation',
   'panels.more': 'Mehr',
   'version.copied': 'Version kopiert',
+  'credits.label': 'Guthaben',
+  'credits.tooltip': 'Guthaben: {balance} (ausstehend: {pending}) · Zum Aktualisieren klicken',
+  'credits.unavailable': 'Guthaben nicht verfügbar · Zum Wiederholen klicken',
+  'credits.topUp': 'Guthaben aufladen',
+  'credits.refreshing': 'Guthaben wird aktualisiert…',
 } satisfies Record<keyof typeof en, string>
 
 /** Russian dictionary, checked against the English keys. */
@@ -99,6 +129,11 @@ export const ru = {
   'navigation.label': 'Навигация',
   'panels.more': 'Ещё',
   'version.copied': 'Версия скопирована',
+  'credits.label': 'Баланс',
+  'credits.tooltip': 'Баланс: {balance} (ожидает списания: {pending}) · Нажмите, чтобы обновить',
+  'credits.unavailable': 'Баланс недоступен · Нажмите, чтобы повторить',
+  'credits.topUp': 'Пополнить баланс',
+  'credits.refreshing': 'Обновление баланса…',
 } satisfies Record<keyof typeof en, string>
 
 /** Portuguese dictionary, checked against the English keys. */
@@ -113,4 +148,9 @@ export const pt = {
   'navigation.label': 'Navegação',
   'panels.more': 'Mais',
   'version.copied': 'Versão copiada',
+  'credits.label': 'Créditos',
+  'credits.tooltip': 'Saldo: {balance} (pendente: {pending}) · Clique para atualizar',
+  'credits.unavailable': 'Créditos indisponíveis · Clique para tentar novamente',
+  'credits.topUp': 'Recarregar créditos',
+  'credits.refreshing': 'Atualizando créditos…',
 } satisfies Record<keyof typeof en, string>

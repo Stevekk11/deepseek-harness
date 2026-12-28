@@ -194,6 +194,11 @@ class FakeWorkspaceRemote implements WorkspaceRemote {
     return this.onUnarchiveSession(request)
   }
 
+  deleteSession(request: { readonly sessionId: WorkspaceUnarchiveSessionRequest['sessionId'] }): Promise<RemoteResult<{ readonly deletedSessionIds: readonly WorkspaceUnarchiveSessionRequest['sessionId'][] }>> {
+    this.record('deleteSession', request)
+    return Promise.resolve(remoteOk({ deletedSessionIds: [request.sessionId] }))
+  }
+
   pinSession(request: WorkspacePinSessionRequest): Promise<RemoteResult<WorkspacePinValue>> {
     this.record('pinSession', request)
     return this.onPinSession(request)

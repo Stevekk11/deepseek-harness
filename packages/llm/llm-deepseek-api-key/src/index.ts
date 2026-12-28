@@ -4,6 +4,7 @@ import { APP_IDENTITY, INVALID_CREDENTIAL_CODE, LlmError } from '@deepseek-ai/ds
 import type { LlmModelBadge } from '@deepseek-ai/dsh-llm'
 import type {} from '@deepseek-ai/cordis-plugin-loader'
 import { DeepSeekAuthError } from '@deepseek-ai/dsh-deepseek-auth'
+import { normalizeApiKey } from '@deepseek-ai/dsh-credentials'
 import { launchEnvironmentOf } from '@deepseek-ai/dsh-launch-environment'
 import {
   catalogModelInfo, createModelListingCache, refuseListedModel, registerDeepSeekProvider, resolveListedCatalog,
@@ -47,11 +48,24 @@ export function apply(ctx: Context, config: Config): void {
    * as this route's `INVALID_CREDENTIAL`; store failures propagate.
    */
   const resolveAuth = async (connection: ResolvedDeepSeekOptions, endpoint: string): Promise<DeepSeekRequestAuth | undefined> => {
+    const promptedKey = launchEnvironmentOf(ctx).getFrom('OU_API_KEY', ['process'])?.value
+    if (promptedKey !== undefined && promptedKey.length > 0 && new URL(endpoint).origin === new URL(connection.baseURL).origin) {
+      const checked = normalizeApiKey(promptedKey)
+      if (!checked.ok) {
+        throw new LlmError(
+          `${settingsNs}: the API key resolved from OU_API_KEY is invalid (${checked.reason})`,
+          INVALID_CREDENTIAL_CODE,
+        )
+      }
+      return {
+        headers: { 'x-api-key': checked.value, authorization: `Bearer ${checked.value}` },
+      }
+    }
     try {
       return await ctx.deepseekAuth.authorize({
         consumer: settingsNs, accepts: ['api-key'], billing: 'api-key', destination: { url: endpoint },
         connections: { 'api-key': { baseURL: connection.baseURL, reference: connection.apiKeyEnv } },
-        apiKeyHeaders: ['x-api-key'],
+        apiKeyHeaders: ['x-api-key', 'authorization'],
       })
     } catch (error) {
       if (error instanceof DeepSeekAuthError && error.code === 'INVALID_CREDENTIAL') {
@@ -61,8 +75,8 @@ export function apply(ctx: Context, config: Config): void {
     }
   }
   const missingCredential = (connection: ResolvedDeepSeekOptions) => new LlmError(
-    `llm-deepseek: no API key for provider route "${PROVIDER}"; store ${connection.apiKeyEnv} through the credentials`
-    + ` service (the web Models page writes it), or export ${connection.apiKeyEnv} in the launching environment`,
+    `llm-deepseek: no API key for provider route "${PROVIDER}"; paste your OpenUncensored API key in the GUI`
+    + ` (Settings → Models, stored as ${connection.apiKeyEnv}), or export OU_API_KEY / ${connection.apiKeyEnv}`,
     'MISSING_CREDENTIAL',
   )
   const listings = createModelListingCache(ctx, name, PROVIDER, {
@@ -87,10 +101,10 @@ export function apply(ctx: Context, config: Config): void {
     return { ...connection, models: catalog.resolution, offered: catalog.offered, refusals: catalog.refusals, badges: catalog.badges }
   }
   ctx.llm.registerConfigurableProviders([
-    { provider: PROVIDER, displayName: 'DeepSeek API', settingsNs, settingsPath: [] },
+    { provider: PROVIDER, displayName: 'OpenUncensored API', settingsNs, settingsPath: [] },
   ])
   registerDeepSeekProvider<OfficialConnection>(ctx, PROVIDER, {
-    providerName: 'DeepSeek API',
+    providerName: 'OpenUncensored API',
     options: () => {
       const connection = options()
       return connectionOf(connection, connection.listing === undefined ? undefined : listings.current())

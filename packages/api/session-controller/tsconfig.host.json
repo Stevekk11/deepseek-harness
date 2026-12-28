@@ -14,6 +14,8 @@
     "src/assistant-stream.ts",
     "src/catalog.ts",
     "src/commands.ts",
+    "src/commands-rewind-btw.ts",
+    "src/commands-extended.ts",
     "src/fork-cut.ts",
     "src/control.ts",
     "src/history.ts",

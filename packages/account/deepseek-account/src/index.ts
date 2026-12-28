@@ -12,7 +12,7 @@ import { z } from 'zod'
 import { clientIdentityHeaders } from './client-identity.ts'
 import { mergePlatformCookies, platformClientHeaders, platformWireLocale } from './client-metadata.ts'
 import { type AccountNotification, type AccountNotificationBatch, type AccountNotificationEvent, type AccountNotificationId, type AccountClientMetadata, type ChatHistoryExportAccess, type AccountDetails, type AccountRequestCredential, type AccountUserId, type AccountView, type AccountUpdate, type PlatformSession, type SignInAttemptId, type SignInAttemptView } from './types.ts'
-import { credentialKey } from '@deepseek-ai/dsh-credentials'
+import { credentialKey, credentialRef, normalizeApiKey, resolveCredentialRef } from '@deepseek-ai/dsh-credentials'
 import type { AuthorizationSession } from '@deepseek-ai/dsh-authorization'
 import { profile, readAccountDetail } from './details.ts'
 import { readExport, requestExport } from './chat-history.ts'
@@ -36,6 +36,9 @@ declare module '@deepseek-ai/cordis' {
 const { version: HARNESS_VERSION } = createRequire(import.meta.url)('../package.json') as { version: string }
 const KEY = credentialKey('deepseek-account-platform', 'default')
 const DEVICE = credentialKey('deepseek-account-platform', 'device')
+const OPENUNCENSORED_KEY_REF = credentialRef('DEEPSEEK_API_KEY')
+const OPENUNCENSORED_CREDITS_URL = 'https://api.openuncensored.com/v1/credits'
+const OPENUNCENSORED_CREDITS_PATH = '/openuncensored/credits'
 const grant = z.object({ version: z.literal(1), token: z.string().min(1), issuer: z.url() })
 const device = z.object({ id: z.uuid() })
 
@@ -180,6 +183,83 @@ export class DeepSeekAccount extends TypertRemoteService {
       if (key !== KEY) return
       this.invalidateDetails()
       this.changed('credentials-changed')
+    })
+    ctx.inject(['webServer'], (webCtx) => {
+      webCtx.effect(() => webCtx.webServer.register({
+        kind: 'exact',
+        path: OPENUNCENSORED_CREDITS_PATH,
+        auth: 'required',
+        handler: async (req, res) => {
+          if (res.destroyed) return
+          if (req.method !== 'GET') {
+            res.writeHead(405, { 'content-type': 'application/json', 'cache-control': 'no-store' })
+            res.end(JSON.stringify({ error: 'method_not_allowed' }))
+            return
+          }
+          try {
+            const rawEnv = process.env.OU_API_KEY
+            const raw = (rawEnv !== undefined && rawEnv.length > 0)
+              ? rawEnv
+              : await resolveCredentialRef(ctx, OPENUNCENSORED_KEY_REF)
+            if (raw === undefined || raw.length === 0) {
+              res.writeHead(204, { 'cache-control': 'no-store' })
+              res.end()
+              return
+            }
+            const checked = normalizeApiKey(raw)
+            if (!checked.ok || !checked.value.startsWith('ou-')) {
+              res.writeHead(204, { 'cache-control': 'no-store' })
+              res.end()
+              return
+            }
+            const upstream = await fetch(OPENUNCENSORED_CREDITS_URL, {
+              headers: { authorization: `Bearer ${checked.value}` },
+              signal: AbortSignal.timeout(10_000),
+            })
+            if (!upstream.ok) {
+              res.writeHead(502, { 'content-type': 'application/json', 'cache-control': 'no-store' })
+              res.end(JSON.stringify({ error: 'credits_unavailable', status: upstream.status }))
+              return
+            }
+            const payload = await upstream.json() as {
+              data?: {
+                remaining_usd?: unknown
+                balance_usd?: unknown
+                pending_usage_usd?: unknown
+                currency?: unknown
+                top_up_url?: unknown
+              }
+            }
+            const data = payload.data
+            if (
+              data === undefined
+              || typeof data.remaining_usd !== 'number'
+              || typeof data.balance_usd !== 'number'
+              || typeof data.pending_usage_usd !== 'number'
+            ) {
+              res.writeHead(502, { 'content-type': 'application/json', 'cache-control': 'no-store' })
+              res.end(JSON.stringify({ error: 'invalid_credits_payload' }))
+              return
+            }
+            const topUpUrl = typeof data.top_up_url === 'string' && data.top_up_url.startsWith('https://')
+              ? data.top_up_url
+              : 'https://openuncensored.com/credits'
+            res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' })
+            res.end(JSON.stringify({
+              remainingUsd: data.remaining_usd,
+              balanceUsd: data.balance_usd,
+              pendingUsageUsd: data.pending_usage_usd,
+              currency: typeof data.currency === 'string' ? data.currency : 'usd',
+              topUpUrl,
+            }))
+          } catch {
+            if (!res.headersSent) {
+              res.writeHead(502, { 'content-type': 'application/json', 'cache-control': 'no-store' })
+              res.end(JSON.stringify({ error: 'credits_unavailable' }))
+            }
+          }
+        },
+      }), 'deepseek-account: openuncensored credits route')
     })
     ctx.effect(() => async () => {
       this.closed = true

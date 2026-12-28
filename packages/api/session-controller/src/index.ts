@@ -16,6 +16,7 @@ import {
   type ApiSessionAgentResult,
 } from './agent.ts'
 import { SessionCommandController, hasPromptContent, type ForkPlanner } from './commands.ts'
+import { registerRewindAndBtwCommands } from './commands-rewind-btw.ts'
 import { resolveSessionResource } from './session-resource.ts'
 import { SessionControlController } from './control.ts'
 import { HistoryController } from './history/controller.ts'
@@ -165,6 +166,7 @@ export class SessionController extends TypertRemoteService {
     // until it is restored; what it still runs is stopped by the owners that
     // answer the Workspace registry's archive-admission events.
     ctx.plugin(ArchivedSessionGate)
+    registerRewindAndBtwCommands(ctx, (sessionId, plan) => this.forkSession(sessionId, plan))
 
     ctx.on('session/created', (session) => {
       ctx.emit('api-session/added', this.listState.summaryFor(session))

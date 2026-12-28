@@ -186,6 +186,16 @@ export interface WorkspaceUnarchiveSessionRequest {
   readonly sessionId: SessionId
 }
 
+/** Session requested for permanent deletion. */
+export interface WorkspaceDeleteSessionRequest {
+  readonly sessionId: SessionId
+}
+
+/** Result of permanently deleting a Session and any dependent child Sessions. */
+export interface WorkspaceDeleteSessionValue {
+  readonly deletedSessionIds: readonly SessionId[]
+}
+
 /** Complete archived Session set after a mutation. */
 export interface WorkspaceArchiveValue {
   readonly archivedSessionIds: readonly SessionId[]

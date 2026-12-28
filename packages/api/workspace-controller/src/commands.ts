@@ -30,6 +30,8 @@ import type {
   WorkspaceCreateRequest,
   WorkspaceCreateValue,
   WorkspaceDeleteRequest,
+  WorkspaceDeleteSessionRequest,
+  WorkspaceDeleteSessionValue,
   WorkspaceDeleteValue,
   WorkspaceInsertBeforeRequest,
   WorkspaceInsertSessionBeforeRequest,
@@ -270,6 +272,24 @@ export class WorkspaceCommands {
   async unarchiveSession(request: WorkspaceUnarchiveSessionRequest): Promise<WorkspaceArchiveValue> {
     await this.ctx.workspaceRegistry.unarchiveSession(request.sessionId)
     return { archivedSessionIds: [...this.ctx.workspaceRegistry.archivedSessionIds] }
+  }
+
+  /**
+   * Permanently delete one Session (and its subagent/side descendants) from
+   * persistence and Workspace grouping surfaces.
+   * @param request - Session identity to permanently delete.
+   * @returns deleted Session ids, root first.
+   */
+  async deleteSession(request: WorkspaceDeleteSessionRequest): Promise<WorkspaceDeleteSessionValue> {
+    try {
+      const deletedSessionIds = await this.ctx.workspaceRegistry.deleteSession(request.sessionId)
+      return { deletedSessionIds: [...deletedSessionIds] }
+    } catch (error) {
+      if (error instanceof WorkspaceUnknownSessionError) {
+        throw new RemoteError('session/not-found', error.message, { sessionId: request.sessionId }, { cause: error })
+      }
+      throw new RemoteError('gateway/internal', errorMessage(error), { sessionId: request.sessionId }, { cause: error })
+    }
   }
 
   /**

@@ -17,7 +17,7 @@
       inject: [acpAppStartup]
       config:
         provider: deepseek-official
-        model: deepseek-v4-flash
+        model: deepseek-v4.1-flash-1214-uncensored
 
 - id: hmr
   disabled: true

@@ -13,15 +13,18 @@ interface CommandStatusRowProps {
   state: CommandRowState
   summary: string
   body: string | null
+  defaultExpanded?: boolean
   t: ChatViewSlotProps['t']
 }
 
-/** Render a running or settled status with optional multiline details.
+/** Render a running or settled status with optional expandable details.
  * @param props - localized labels, status, and expandable content.
  * @returns the status row.
  */
-export const CommandStatusRow = memo(function CommandStatusRow({ title, state, summary, body, t }: CommandStatusRowProps) {
-  const [expanded, setExpanded] = useState(false)
+export const CommandStatusRow = memo(function CommandStatusRow({
+  title, state, summary, body, defaultExpanded = false, t,
+}: CommandStatusRowProps) {
+  const [expanded, setExpanded] = useState(defaultExpanded)
   const running = state === 'running'
   const open = expanded && body !== null
   const toggle = useCallback(() => { setExpanded(value => !value) }, [])

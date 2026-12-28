@@ -66,8 +66,8 @@ declare module '@deepseek-ai/dsh-client-ui-sidebar-right/client' {
   }
 
   interface SidebarRightTabParamsMap {
-    /** Transient Markdown supplied when a compaction row is opened. */
-    'compaction-summary': { readonly summaryMarkdown: string }
+    /** Transient Markdown supplied when a compaction row or artifact is opened. */
+    'compaction-summary': { readonly summaryMarkdown: string; readonly title?: string }
   }
 }
 

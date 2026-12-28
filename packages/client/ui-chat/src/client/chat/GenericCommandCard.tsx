@@ -9,8 +9,10 @@ export interface GenericCommandCardProps extends CommandRowOwnerProps {
   runningSummary?: string | undefined
 }
 
+const AUTO_EXPAND_COMMANDS = new Set(['btw', 'recap', 'ps', 'skills', 'learn', 'artifact', 'add-dir'])
+
 /**
- * Render a command summary and its lazily mounted multiline output.
+ * Render a command summary and its lazily mounted output.
  * @param props - command, locale, and optional running label.
  * @returns the command disclosure.
  */
@@ -23,6 +25,7 @@ export const GenericCommandCard = memo(function GenericCommandCard({ node, t, ru
   // command name.
   const title = node.name ?? t('command.title')
   const state = node.outcome === null ? 'running' : node.outcome.kind === 'error' ? 'error' : 'ok'
-  const body = text !== undefined && text.includes('\n') ? text : null
-  return <CommandStatusRow title={title} state={state} summary={summary} body={body} t={t} />
+  const body = text !== undefined && text.length > 0 ? text : null
+  const defaultExpanded = node.name != null && AUTO_EXPAND_COMMANDS.has(node.name)
+  return <CommandStatusRow title={title} state={state} summary={summary} body={body} defaultExpanded={defaultExpanded} t={t} />
 })

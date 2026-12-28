@@ -41,7 +41,7 @@ const EFFORT_PANE: DrilledPane = { kind: 'effort' }
 
 // DeepSeek's own routes accept `off` in requests, but conversations with thinking
 // disabled give poor results, so the seat offers it only as the model's default.
-const OFF_HIDDEN_PROVIDERS: ReadonlySet<string> = new Set(['deepseek-account', 'deepseek-official'])
+const OFF_HIDDEN_PROVIDERS: ReadonlySet<string> = new Set(['deepseek-account'])
 
 /** One dynamic effort row; undefined means preserve the provider default. */
 interface EffortChoice {

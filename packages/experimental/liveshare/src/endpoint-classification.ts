@@ -152,6 +152,7 @@ export const VIEWER_ENDPOINT_CLASSES = {
   'workspace/pinSession': 'owner-only', // owner pins a Session
   'workspace/rename': 'owner-only', // owner renames a Workspace
   'workspace/unarchiveSession': 'owner-only', // owner unarchives a Session
+  'workspace/deleteSession': 'owner-only', // owner permanently deletes a Session
   'workspace/unpinSession': 'owner-only', // owner unpins a Session
   'workspace/updateEnvironment': 'owner-only', // owner replaces a saved environment's resources
   'workspaceFiles/changes': 'owner-only', // owner Workspace file access

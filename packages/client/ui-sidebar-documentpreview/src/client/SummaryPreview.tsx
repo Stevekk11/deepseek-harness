@@ -10,7 +10,10 @@ import markdown from './markdown/MarkdownBody.module.css'
 export function SummaryPreview({ useTabInfo, t }: PropsRuntime<'sidebar.right.pane.tab'> & PropsLocale<'documentMarkdown'>) {
   const params = useTabInfo().tab.navigation.params
   const text = params && 'summaryMarkdown' in params ? params.summaryMarkdown : undefined
-  return <section className={css.body} aria-label={t('summary.title')} data-compaction-preview>
+  const title = params && 'title' in params && typeof params.title === 'string' && params.title.length > 0
+    ? params.title
+    : t('summary.title')
+  return <section className={css.body} aria-label={title} data-compaction-preview>
     {text === undefined ? <p className={css.statusLine} role="status">{t('summary.expired')}</p>
       : <div className={markdown.document} data-document-markdown>
         <MarkdownText text={text} labels={{
@@ -22,9 +25,13 @@ export function SummaryPreview({ useTabInfo, t }: PropsRuntime<'sidebar.right.pa
   </section>
 }
 
-/** @param props - current locale.
- * @returns the Markdown tab icon and localized summary title.
+/** @param props - current tab navigation and locale.
+ * @returns the Markdown tab icon and localized or custom summary title.
  */
-export function SummaryTitle({ t }: PropsLocale<'documentMarkdown'>) {
-  return <><FileTypeIcon kind="markdown" size={16} className={css.titleIcon} />{t('summary.title')}</>
+export function SummaryTitle({ useTabInfo, t }: Partial<PropsRuntime<'sidebar.right.pane.tab.title'>> & PropsLocale<'documentMarkdown'>) {
+  const params = useTabInfo?.().tab.navigation.params
+  const title = params && 'title' in params && typeof params.title === 'string' && params.title.length > 0
+    ? params.title
+    : t('summary.title')
+  return <><FileTypeIcon kind="markdown" size={16} className={css.titleIcon} />{title}</>
 }

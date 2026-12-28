@@ -335,7 +335,37 @@ export class CommandUiRuntime extends CommandUi {
     const result = await this.ctx.remote.commands.execute(session.sessionId, line, attachments)
     if (!result.ok) throw new Error(`command.execute failed: ${result.error.code}: ${result.error.message}`)
     if (result.value === undefined) return { kind: 'error', text: `unknown or malformed command: ${line}` }
-    this.notifyExecuted(session.sessionId, submittedCommandName(line), result.value.result)
+    const commandName = submittedCommandName(line)
+    this.notifyExecuted(session.sessionId, commandName, result.value.result)
+    if (commandName === 'browser' && result.value.result.kind === 'success') {
+      const sidebarRight = this.ctx.get('sidebarRight') as {
+        openTab?: (kind: string, options?: { params?: { url?: string } }) => void
+      } | undefined
+      const rawArg = line.trim().replace(/^\/browser\b/iu, '').trim()
+      if (rawArg.length === 0) {
+        sidebarRight?.openTab?.('browser', {})
+      } else if (!/\s/u.test(rawArg)) {
+        const url = /^https?:\/\//iu.test(rawArg) ? rawArg : `https://${rawArg}`
+        sidebarRight?.openTab?.('browser', { params: { url } })
+      } else {
+        const match = rawArg.match(/https?:\/\/\S+/iu)
+        if (match !== null) {
+          sidebarRight?.openTab?.('browser', { params: { url: match[0] } })
+        }
+      }
+    }
+    if (commandName === 'artifact' && result.value.result.kind === 'success' && typeof result.value.result.text === 'string') {
+      const artifactMatch = /^Opened artifact \*\*(.+?)\*\* \(`.+?`\) in viewer\.\n\n---\n\n([\s\S]+)$/u.exec(result.value.result.text)
+      if (artifactMatch !== null) {
+        const [, title, summaryMarkdown] = artifactMatch
+        const sidebarRight = this.ctx.get('sidebarRight') as {
+          openTab?: (kind: string, options?: { params?: { summaryMarkdown: string; title?: string } }) => void
+        } | undefined
+        if (title !== undefined && summaryMarkdown !== undefined) {
+          sidebarRight?.openTab?.('compaction-summary', { params: { summaryMarkdown, title } })
+        }
+      }
+    }
     // A submission consumes its attachments only after handler success; an
     // error outcome keeps the draft and attachments in the composer.
     if (attachments.length > 0 && result.value.result.kind === 'error') {
